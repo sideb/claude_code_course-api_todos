@@ -28,11 +28,15 @@ def init_db() -> None:
     with get_db() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS todos (
-                id          INTEGER PRIMARY KEY AUTOINCREMENT,
-                title       TEXT    NOT NULL,
-                description TEXT,
-                status      TEXT    NOT NULL DEFAULT 'pending',
-                created_at  TEXT    NOT NULL,
-                updated_at  TEXT    NOT NULL
+                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                title        TEXT    NOT NULL,
+                description  TEXT,
+                status       TEXT    NOT NULL DEFAULT 'pending',
+                created_at   TEXT    NOT NULL,
+                updated_at   TEXT    NOT NULL,
+                completed_at TEXT
             )
         """)
+        existing = {row[1] for row in conn.execute("PRAGMA table_info(todos)")}
+        if "completed_at" not in existing:
+            conn.execute("ALTER TABLE todos ADD COLUMN completed_at TEXT")

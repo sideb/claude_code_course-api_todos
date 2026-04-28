@@ -78,15 +78,23 @@ def update_todo(todo_id: int, payload: TodoUpdate):
         current = _row_to_dict(row)
         title = payload.title if payload.title is not None else current["title"]
         description = payload.description if "description" in payload.model_fields_set else current["description"]
-        status = payload.status.value if payload.status is not None else current["status"]
+        old_status = current["status"]
+        status = payload.status.value if payload.status is not None else old_status
+
+        if status == "done" and old_status != "done":
+            completed_at = _now()
+        elif status == "pending" and old_status == "done":
+            completed_at = None
+        else:
+            completed_at = current.get("completed_at")
 
         conn.execute(
             """
             UPDATE todos
-            SET title = ?, description = ?, status = ?, updated_at = ?
+            SET title = ?, description = ?, status = ?, updated_at = ?, completed_at = ?
             WHERE id = ?
             """,
-            (title, description, status, _now(), todo_id),
+            (title, description, status, _now(), completed_at, todo_id),
         )
         updated = conn.execute("SELECT * FROM todos WHERE id = ?", (todo_id,)).fetchone()
 
