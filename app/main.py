@@ -1,3 +1,10 @@
+"""
+Punto de entrada de la aplicación Todos API.
+
+Configura la instancia FastAPI, registra el router principal y expone
+una landing page HTML en la ruta raíz.
+"""
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -72,6 +79,7 @@ _LANDING = """
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Inicializa la base de datos al arrancar y libera recursos al parar."""
     init_db()
     yield
 
@@ -82,4 +90,5 @@ app.include_router(router)
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def landing():
+    """Devuelve la landing page HTML con enlaces a la documentación interactiva."""
     return _LANDING
